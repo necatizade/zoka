@@ -1,4 +1,4 @@
-# Kül Yutmaz
+# Zoka
 
 Arkadaşlarla tarayıcıdan oynanan blöf bilgi oyunu (en çok 8 kişi).
 
