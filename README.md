@@ -8,3 +8,5 @@ Arkadaşlarla tarayıcıdan oynanan blöf bilgi oyunu (en çok 8 kişi).
 - Yazma süresi 20, 25 ya da 30 saniye. Herkes bitirince süre beklenmez; bitiren, oyalananı dürtebilir.
 
 Oda mesajları herkese açık MQTT sunucuları (EMQX, HiveMQ, Mosquitto) üzerinden, oda koduyla şifrelenerek taşınır; hesap gerekmez. Oyunu oda sahibinin tarayıcısı yönetir; doğru cevap, seçimler bitene kadar oyunculara gönderilmez. `sorular.json` şifrelidir, oda kurmak için kurucu kodu gerekir.
+
+Çizimler, sesler ve müzik bu oyun için kodla üretildi; hazır dosya kullanılmadı.
