@@ -13,19 +13,25 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://necatizade.github.io/zoka/">
-<meta property="og:image" content="https://necatizade.github.io/zoka/onizleme.png?v=2">
+<meta property="og:image" content="https://necatizade.github.io/zoka/onizleme.png?v=3">
 <link rel="icon" href="simge.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="simge-180.png?v=2">
 <link rel="preload" href="f/paytone.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="f/onest.woff2" as="font" type="font/woff2" crossorigin>
 <style>/* Kıraathane duvarı: üst yarı açık badana (soru), alt yarı yağlı boya (cevaplar), arada su çizgisi.
-   Cevaplar fildişi okey taşı, süre kum saati. */
+   Cevaplar okey taşı, süre kum saati. Soru ekranlarında duvar ile masa renk değiştirir. */
 @font-face{font-family:Paytone;src:url(f/paytone-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
 @font-face{font-family:Paytone;src:url(f/paytone.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122}
 @font-face{font-family:Onest;font-weight:100 900;src:url(f/onest-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
 @font-face{font-family:Onest;font-weight:100 900;src:url(f/onest.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122}
 :root{color-scheme:light dark;--badana:#e4eee8;--murekkep:#0f2a30;--soluk:#476167;--boya:#1c6672;--boya2:#164f59;--su:#0d3b44;--ustyazi:#f3faf6;--ustsoluk:#c3dcd9;--tas:#fcfdf8;--tasalt:#b9cbc4;--tasyazi:#0f2a30;--tassoluk:#4c646a;--cay:#b8301a;--caykoyu:#8f2312;--pirinc:#f3b72f;--pirincalt:#b9821a;--pirincyazi:#2b1d02;--cam:rgba(255,255,255,.7)}
 @media (prefers-color-scheme:dark){:root{--badana:#12282d;--murekkep:#e6f1ec;--soluk:#9db7b8;--boya:#0f424b;--boya2:#0b343b;--su:#1f6a76;--ustsoluk:#a9c8c6;--tas:#e3ece6;--tasalt:#93a9a3;--cay:#d9482f;--caykoyu:#b8301a;--cam:rgba(255,255,255,.14)}}
+/* soru ekranları: soru yağlı boyada, cevaplar badanada, taşlar koyu */
+[data-ph=write],[data-ph=pick],[data-ph=reveal]{--alt:#e4eee8;--duvar:#1c6672;--cizgi:#c0d3cb;--koyutas:#1c6672;--koyualt:#0d3b44}
+@media (prefers-color-scheme:dark){[data-ph=write],[data-ph=pick],[data-ph=reveal]{--alt:#12282d;--duvar:#0f424b;--cizgi:#27464d;--koyutas:#1f6a76;--koyualt:#0a333b}}
+html:is([data-ph=write],[data-ph=pick],[data-ph=reveal]),body:is([data-ph=write],[data-ph=pick],[data-ph=reveal]){background:var(--alt)}
+:is([data-ph=write],[data-ph=pick],[data-ph=reveal]) .duvar{background:var(--duvar);color:#f3faf6;--murekkep:#f3faf6;--soluk:#c3dcd9;--cay:#ffc04a;--cam:rgba(255,255,255,.16)}
+:is([data-ph=write],[data-ph=pick],[data-ph=reveal]) main{color:var(--murekkep);--boya:var(--alt);--boya2:var(--cizgi);--ustyazi:var(--murekkep);--ustsoluk:var(--soluk);--tas:var(--koyutas);--tasalt:var(--koyualt);--tasyazi:#f3faf6;--tassoluk:#c3dcd9}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;-webkit-text-size-adjust:100%;background:var(--boya)}
 body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--boya);color:var(--murekkep);font:500 17px/1.45 Onest,system-ui,sans-serif;overflow-wrap:break-word}
@@ -45,8 +51,8 @@ button:disabled{cursor:default}
 .saat b{font:400 30px/1 Paytone,sans-serif;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
 .saat svg{width:44px;height:60px;display:block}
 .cam{fill:var(--cam)}.kum{fill:var(--pirinc)}.akan{stroke:var(--pirinc);stroke-width:2}.kenar,.kapak{fill:none;stroke:var(--murekkep);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.kapak{stroke-width:5}
-.az .kum{fill:var(--cay)}.az .akan{stroke:var(--cay)}
-.az .saat b{color:var(--cay)}
+.az .kum{fill:#ff9d80}.az .akan{stroke:#ff9d80}
+.az .saat b{color:#ffb39b}
 #ust{padding-bottom:22px}
 #bar:empty+#ust{padding-top:max(44px,9vh)}
 .ad{font:400 clamp(46px,14.5vw,76px)/.98 Paytone,sans-serif;letter-spacing:-.015em;text-wrap:balance}
@@ -69,6 +75,7 @@ main .ince,.ince{font-size:15px;color:var(--ustsoluk)}
 .alan span{font-weight:650;font-size:16px}
 input{width:100%;height:58px;border:0;border-radius:11px;background:var(--tas);color:var(--tasyazi);padding:0 16px;font-size:20px;font-weight:600;box-shadow:inset 0 3px 0 rgba(15,42,48,.16)}
 input::placeholder{color:#6a8085;font-weight:500;opacity:1}
+:is([data-ph=write]) input{background:#fcfdf8;color:#0f2a30;box-shadow:inset 0 0 0 2px var(--koyutas)}[data-ph=write] main{--uyari:var(--cay)}
 #kod,#kur{letter-spacing:.06em;text-transform:uppercase}#kod::placeholder,#kur::placeholder{text-transform:none}
 .ana,.yan,.cay-btn{display:block;width:100%;min-height:58px;padding:10px 18px;border-radius:12px;font:400 20px/1.2 Paytone,sans-serif;transition:transform .07s,box-shadow .07s}
 .ana{background:var(--pirinc);color:var(--pirincyazi);box-shadow:0 5px 0 var(--pirincalt)}
@@ -78,13 +85,9 @@ input::placeholder{color:#6a8085;font-weight:500;opacity:1}
 .ana:disabled{background:var(--boya2);color:var(--ustsoluk);box-shadow:none}
 .cizgi{min-height:50px;padding:8px 18px;border-radius:12px;font-weight:650;border:2px solid currentColor}
 
-.cizgi.sec{background:var(--pirinc);color:var(--pirincyazi);border-color:var(--pirinc)}
 .davet{display:flex;gap:10px;margin-top:18px}
 .ayir{border-top:2px solid var(--boya2);margin-top:14px}
-.uyari{font-weight:600;color:var(--pirinc);min-height:0}.uyari:empty{display:none}
-.joker{width:100%;min-height:54px;border-radius:12px;border:2px dashed var(--pirinc);color:var(--ustyazi);font-weight:700;font-size:17px}
-.joker i{font-style:normal;font-weight:500;color:var(--ustsoluk);margin-left:6px;font-size:15px}
-.joker:disabled{opacity:.55}
+.uyari{font-weight:600;color:var(--uyari,var(--pirinc));min-height:0}.uyari:empty{display:none}
 details{margin-top:4px}summary{font-weight:650;cursor:pointer;padding:8px 0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;width:fit-content}
 details[open]>summary{margin-bottom:8px}details .yan{margin-top:12px}
 .kural{display:grid;gap:9px;font-size:16px}.kural li{padding-left:18px;position:relative}.kural li:before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--pirinc)}
@@ -98,12 +101,22 @@ details[open]>summary{margin-bottom:8px}details .yan{margin-top:12px}
 .tas.sec{background:var(--pirinc);color:var(--pirincyazi);box-shadow:0 5px 0 var(--pirincalt)}
 .tas.benim{font-size:23px;box-shadow:0 5px 0 var(--tasalt)}
 /* oyuncular */
-.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font:400 17px/1 Paytone,sans-serif;color:#fff;flex:none;position:relative;border:2px solid var(--tas)}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font:400 17px/1 Paytone,sans-serif;color:#fff;flex:none;position:relative;border:2px solid #fcfdf8}
 .c0{background:#b8301a}.c1{background:#f3b72f;color:#2b1d02}.c2{background:#2c7a4b}.c3{background:#3557a5}.c4{background:#7f4795}.c5{background:#cb5a1d}.c6{background:#26343a}.c7{background:#bb4079}
 .av.off{opacity:.4}
 .kim{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
-.kim .yok{opacity:.38}
+.kim .yok{opacity:.4}
 .kim .tam:after{content:"";position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;background:#2c7a4b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.3l2.1 2.1L9 4.2' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain;box-shadow:0 0 0 2px var(--boya)}
+/* dürtme */
+.durtler{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.durt{display:flex;align-items:center;gap:9px;min-height:50px;padding:6px 8px 6px 7px;border-radius:12px;background:var(--koyutas);color:#f3faf6;box-shadow:0 4px 0 var(--koyualt);font-weight:650;font-size:17px;transition:transform .07s,box-shadow .07s}
+.durt b{background:var(--pirinc);color:var(--pirincyazi);font:400 16px/1 Paytone,sans-serif;padding:10px 13px;border-radius:8px}
+.durt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--koyualt)}
+.durt:disabled b{background:transparent;color:#f3faf6;padding-inline:4px}
+#durt{position:fixed;left:50%;translate:-50% 0;display:flex;align-items:center;gap:10px;background:var(--pirinc);color:var(--pirincyazi);font-size:18px;padding:10px 18px 10px 11px;border-radius:14px;box-shadow:0 5px 0 var(--pirincalt),0 12px 30px rgba(6,22,26,.35);z-index:30;white-space:nowrap;max-width:94vw}
+#durt b{overflow:hidden;text-overflow:ellipsis}
+@keyframes sars{0%,100%{transform:none}10%,50%{transform:translateX(-9px) rotate(-.6deg)}30%,70%{transform:translateX(9px) rotate(.6deg)}85%{transform:translateX(-4px)}}
+.sars .ic{animation:sars .5s 2}.sars{overflow-x:clip}
 .masa{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:10px 18px}
 .masa li{display:flex;align-items:center;gap:11px;font-weight:650;font-size:18px;min-height:38px}
 .masa li>span:nth-child(2){flex:1}
@@ -119,20 +132,32 @@ details[open]>summary{margin-bottom:8px}details .yan{margin-top:12px}
 .bekle{font-weight:650;font-size:18px}
 #a3 .ince{margin-top:14px;text-align:center}
 [data-ph=reveal] #a3,[data-ph=lobby] #a3{position:sticky;bottom:0;background:var(--boya);padding-block:14px calc(16px + env(safe-area-inset-bottom));margin-bottom:calc(-26px - env(safe-area-inset-bottom));margin-top:auto;z-index:2}
-.kalan{font-size:16px;margin-bottom:6px}.kalan b{font-weight:700}
 /* sonuç */
-.sonuclar{display:grid;gap:14px;margin-bottom:12px}
-.sonuc{border-bottom:2px solid var(--boya2);padding-bottom:12px}
-.us{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.us b{font-size:19px;font-weight:700;line-height:1.25}
-.yutan{display:flex;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:50%}.yutan .av+.av{margin-left:-8px}
-.sonuc p{font-size:15px;color:var(--ustsoluk);margin-top:2px}.sonuc em{font-style:normal;font-weight:700;color:var(--pirinc)}
+.zokalar{display:grid;gap:16px;margin:18px 0}
+.zoka{background:var(--kart);border-radius:13px;overflow:hidden;box-shadow:0 5px 0 var(--cizgi)}
+[data-ph=reveal]{--kart:#fcfdf8}@media (prefers-color-scheme:dark){[data-ph=reveal]{--kart:#1b373d}}
+.yem{background:var(--koyutas);color:#f3faf6;font-size:21px;font-weight:700;line-height:1.25;padding:12px 16px 13px}
+.zkim{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center}
+.zkim>div{display:flex;flex-wrap:wrap;gap:8px}
+.zoka .zkim{padding:11px 16px}.zoka .zkim+.zkim{border-top:2px solid var(--cizgi)}
+.rol{font-weight:650;font-size:16px;color:var(--soluk)}
+.bilen{grid-template-columns:auto 1fr;gap:12px}.bilen .rol{color:var(--murekkep);font-size:17px}
+.kisi{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:4px 14px 4px 4px;font-size:18px;line-height:1.15}
+.kisi b{font-weight:700}
+.yazan{background:var(--pirinc);color:var(--pirincyazi)}.yutan{background:#b8301a;color:#fff}.dogrucu{background:#2c7a4b;color:#fff}
+.bos{padding:7px 0}.bos b{font-weight:600;color:var(--soluk)}
+.hepsi{background:var(--pirinc);color:var(--pirincyazi);font:400 17px/1.2 Paytone,sans-serif;padding:10px 16px 11px}
+.ara{font-size:16px;font-weight:650;color:var(--soluk);margin-bottom:6px}
+.tutmayan{margin-bottom:12px}.tutmayan li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-top:2px solid var(--cizgi);font-weight:600}
+.tutmayan div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 8px;flex:none;max-width:62%}.sade{padding-right:0;font-size:16px}.sade .av{width:28px;height:28px;font-size:14px}
+.hukum{font-size:19px;font-weight:700;line-height:1.3;margin-top:8px}.av-var{color:var(--cay)}
 .puan{width:100%;border-collapse:collapse;margin-top:18px;background:var(--tas);color:var(--tasyazi);border-radius:12px;box-shadow:0 5px 0 var(--tasalt)}
 .puan caption{text-align:left;font-weight:650;padding-bottom:10px;color:var(--ustyazi)}
-.puan td{padding:9px 6px;font-weight:650;font-size:18px;line-height:1.2;border-top:2px solid #dde7e1}.puan tr:first-child td{border-top:0}
+.puan td{padding:9px 6px;font-weight:650;font-size:18px;line-height:1.2;border-top:2px solid var(--satir,#dde7e1)}.puan tr:first-child td{border-top:0}
 .puan td:first-child{padding-left:14px;width:52px}.puan td:last-child{padding-right:18px}
 .puan small{display:inline-block;width:100%;text-decoration:none;font-size:14px;font-weight:500;color:var(--tassoluk)}
 .puan .art{text-align:right;color:#2c7a4b;font:400 18px/1 Paytone,sans-serif;white-space:nowrap;width:44px}
+[data-ph=reveal] .puan{--satir:rgba(255,255,255,.18)}[data-ph=reveal] .puan .art{color:var(--pirinc)}
 .puan .top{text-align:right;font:400 24px/1 Paytone,sans-serif;width:52px}
 .puan .ben td:nth-child(2){text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--pirinc);text-underline-offset:4px}
 .unvan{margin-top:24px;display:grid;gap:14px}
@@ -149,7 +174,7 @@ dialog::backdrop{background:rgba(6,22,26,.62)}
 .yonet .ana{min-height:50px;font-size:18px}
 @media (min-width:760px){body{font-size:18px}.duvar{padding-top:18px}main{padding-top:30px}.taslar{grid-template-columns:1fr 1fr;gap:14px}dialog{margin:auto;border-radius:18px;border-top-width:0}#bar:empty+#ust{padding-top:12vh}#ust{padding-bottom:30px}}
 @media (max-height:620px){#bar:not(:empty){height:62px}.saat svg{height:50px}#ust{padding-bottom:14px}#bar:empty+#ust{padding-top:28px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -157,14 +182,15 @@ dialog::backdrop{background:rgba(6,22,26,.62)}
 <header class="duvar"><div class="ic" id="bar"></div><div class="ic" id="ust" aria-live="polite"></div></header>
 <main><div class="ic" id="a1"></div><div class="ic" id="a2"></div><div class="ic" id="a3"></div></main>
 <div id="toast" role="status" hidden></div>
+<div id="durt" role="alert" hidden></div>
 <dialog id="sheet" aria-label="Oda"><div id="sh"></div></dialog>
 <noscript>Oyun için JavaScript açık olmalı.</noscript>
 <script src="mqtt-5.10.1.min.js"></script>
 <script>
 (function(){"use strict";
-const VER="1",POOLV="47fb8afa";
+const VER="2",POOLV="47fb8afa";
 /* Oyun kuralları. Yalnızca oda sahibinin tarayıcısında çalışır; ağ ve ekran bilmez. */
-const MAXP = 8, JOKER = 3, MINOPT = 5, OFFLINE = 12000, GRACE = 700;
+const MAXP = 8, MINOPT = 5, OFFLINE = 12000, GRACE = 350, SURELER = [20, 25, 30], DURT = 3000;
 const CATS = ['Genel Kültür', 'Spor', 'Dil ve Deyimler', 'Bilim ve Doğa', 'Tarih', 'Coğrafya', 'Edebiyat', 'Sinema ve TV', 'Müzik', 'Sanat ve Mitoloji', 'Gündelik Hayat'];
 
 // ---- metin ----
@@ -257,10 +283,13 @@ function draw(pool, cats, n, used, rnd) {
 
 // ---- durum ----
 function newGame(room, hostPid, now) {
-  return { room, host: hostPid, phase: 'lobby', gid: 0, cfg: { cats: [], n: 10, t: 45 }, players: {}, ord: 0, round: 0, qs: [], dl: 0, len: 0, pause: 0, made: now };
+  return { room, host: hostPid, phase: 'lobby', gid: 0, cfg: { cats: [], n: 10, t: 25 }, players: {}, ord: 0, round: 0, qs: [], dl: 0, len: 0, pause: 0, made: now };
 }
 const plist = G => Object.keys(G.players).map(id => ({ id, ...G.players[id] })).sort((a, b) => a.o - b.o);
 const online = (G, now) => plist(G).filter(p => p.id === G.host || (!p.off && now - p.seen < OFFLINE));
+// Tur kimi bekler: bağlantısı 8 sn'dir kesik olan ya da 5 sn'dir başka uygulamada olan beklenmez, ama oyundan da düşmez.
+const awaited = (G, now) => plist(G).filter(p => p.id === G.host || (!p.off && now - p.seen < 8000 && !(p.aw && now - p.aw > 5000)));
+function away(G, pid, on, now) { const p = G.players[pid]; if (p) p.aw = on ? p.aw || now : 0; }
 
 function join(G, pid, name, now) {
   let p = G.players[pid]; name = clean(name, 14) || 'Oyuncu';
@@ -270,7 +299,7 @@ function join(G, pid, name, now) {
     if (!gone) return 'full'; delete G.players[gone.id];
   }
   const usedC = new Set(plist(G).map(x => x.c)); let c = 0; while (usedC.has(c)) c++;
-  G.players[pid] = { n: uniq(G, name, pid), c, s: 0, j: JOKER, seen: now, off: 0, o: G.ord++, tr: 0, fo: 0, be: 0 };
+  G.players[pid] = { n: uniq(G, name, pid), c, s: 0, seen: now, off: 0, o: G.ord++, tr: 0, fo: 0, be: 0 };
   return 'new';
 }
 function uniq(G, name, pid) {
@@ -285,26 +314,25 @@ function start(G, pool, used, rnd, now) {
   G.gid++; G.round = 0; G.pause = 0;
   G.qs = draw(pool, G.cfg.cats, G.cfg.n, used, rnd);
   plist(G).forEach(p => { if (p.id !== G.host && (p.off || now - p.seen > OFFLINE)) delete G.players[p.id]; });
-  Object.values(G.players).forEach(p => { p.s = 0; p.j = JOKER; p.tr = p.fo = p.be = 0; });
+  Object.values(G.players).forEach(p => { p.s = 0; p.tr = p.fo = p.be = 0; });
   nextRound(G, now);
 }
 function setPhase(G, ph, sec, now) { G.phase = ph; G.len = sec * 1000; G.dl = now + sec * 1000; G.done = 0; }
 function nextRound(G, now) {
   if (G.round >= G.qs.length) { G.phase = 'final'; G.dl = 0; G.len = 0; return; }
-  G.round++; G.fakes = {}; G.jk = null; G.opts = null; G.picks = {}; G.ready = {}; G.gain = null; G.best = null;
+  G.round++; G.fakes = {}; G.pk = {}; G.opts = null; G.picks = {}; G.ready = {}; G.gain = null; G.best = null;
   setPhase(G, 'write', G.cfg.t, now);
 }
 const cur = (G, byId) => byId[G.qs[G.round - 1]];
 
 function buildOpts(G, q, rnd) {
-  const m = []; // {t, by, jk, sys, tr}
+  const m = []; // {t, by, sys, tr}
   const add = (t, e) => {
     const n = norm(t), x = m.find(o => norm(o.t) === n);
-    if (x) { if (e.by) x.by.push(...e.by); if (e.jk) x.jk = 1; if (x.sys && !e.sys) x.sys = 0; } else m.push({ t, by: [], ...e });
+    if (x) x.by.push(...e.by); else m.push({ t, by: [], ...e });
   };
   m.push({ t: kucuk(q.a), by: [], tr: 1 });
-  for (const p of plist(G)) { const f = G.fakes[p.id]; if (f && !f.jk) add(f.t, { by: [p.id] }); }
-  for (const p of plist(G)) { const f = G.fakes[p.id]; if (f && f.jk) add(f.t, { by: [p.id], jk: 1 }); }
+  for (const p of plist(G)) { const f = G.fakes[p.id]; if (f) add(f.t, { by: [p.id] }); }
   for (const f of shuffle(q.f, rnd)) { if (m.length >= MINOPT) break; if (!m.some(o => near(norm(o.t), norm(f)))) m.push({ t: dress(f), by: [], sys: 1 }); }
   return shuffle(m, rnd).map((o, i) => ({ i, ...o }));
 }
@@ -315,15 +343,7 @@ function act(G, pid, m, byId, rnd, now) {
   const p = G.players[pid]; if (!p || G.pause || m.g !== G.gid || m.r !== G.round) return null;
   if (G.phase === 'write') {
     const q = cur(G, byId), mine = G.fakes[pid];
-    if (mine) return mine.jk ? { k: 'joker', t: mine.t, r: G.round } : { k: 'ok', t: mine.t, r: G.round };
-    if (m.j) {
-      if (G.jk) return { k: 'late', r: G.round };
-      if (p.j <= 0) return { k: 'nojoker', r: G.round };
-      const have = Object.values(G.fakes).map(f => norm(f.t));
-      const f = shuffle(q.f, rnd).find(x => !have.some(h => near(h, norm(x)))) || q.f[0];
-      p.j--; G.jk = pid; G.fakes[pid] = { t: dress(f), jk: 1 };
-      return { k: 'joker', t: G.fakes[pid].t, r: G.round };
-    }
+    if (mine) return { k: 'ok', t: mine.t, r: G.round };
     if (m.f) {
       const t = dress(m.f); if (!norm(t)) return { k: 'empty', a: m.a, r: G.round };
       if (isTruth(t, q)) return { k: 'truth', a: m.a, r: G.round };
@@ -345,9 +365,9 @@ function done(G, pid) {
 }
 // 3 ve daha fazla kişide, yazarı dışında herkes aynı sahteyi işaretlediyse o sahte. Bağlantısı kopan sayılmaz.
 function fooledAll(G, now) {
-  const on = new Set(online(G, now).map(p => p.id)), jk = a => G.fakes[a] && G.fakes[a].jk;
+  const on = new Set(online(G, now).map(p => p.id));
   const o = G.opts.find(o => {
-    if (o.tr || !o.by.some(a => !jk(a))) return false;
+    if (o.tr || !o.by.length) return false;
     const rest = Object.keys(G.players).filter(id => !o.by.includes(id) && (on.has(id) || G.picks[id] != null));
     return rest.length >= 2 && rest.every(id => G.picks[id] === o.i);
   });
@@ -355,14 +375,14 @@ function fooledAll(G, now) {
 }
 function score(G, now) {
   G.best = fooledAll(G, now);
-  const g = {}; const add = (id, k, n) => { if (!G.players[id]) return; (g[id] = g[id] || { t: 0, f: 0, j: 0, b: 0 })[k] += n; };
+  const g = {}; const add = (id, k, n) => { if (!G.players[id]) return; (g[id] = g[id] || { t: 0, f: 0, b: 0 })[k] += n; };
   for (const [pid, i] of Object.entries(G.picks)) {
     const o = G.opts[i];
     if (o.tr) { add(pid, 't', 1); if (G.players[pid]) G.players[pid].tr++; }
-    else for (const a of o.by) { const jk = G.fakes[a] && G.fakes[a].jk; add(a, jk ? 'j' : 'f', jk ? 1 : 2); if (G.players[a]) G.players[a].fo++; }
+    else for (const a of o.by) { add(a, 'f', 2); if (G.players[a]) G.players[a].fo++; }
   }
-  if (G.best != null) for (const a of G.opts[G.best].by) if (!(G.fakes[a] && G.fakes[a].jk)) { add(a, 'b', 2); if (G.players[a]) G.players[a].be++; }
-  for (const id in g) { const x = g[id]; x.sum = x.t + x.f + x.j + x.b; G.players[id].s += x.sum; }
+  if (G.best != null) for (const a of G.opts[G.best].by) { add(a, 'b', 2); if (G.players[a]) G.players[a].be++; }
+  for (const id in g) { const x = g[id]; x.sum = x.t + x.f + x.b; G.players[id].s += x.sum; }
   G.gain = g;
 }
 function advance(G, byId, rnd, now) {
@@ -376,17 +396,22 @@ function toReveal(G, now) { setPhase(G, 'reveal', 8 + G.opts.filter(o => !o.sys 
 
 function tick(G, byId, rnd, now) { // değiştiyse true
   if (G.pause || !G.dl || G.phase === 'lobby' || G.phase === 'final') return false;
-  const on = online(G, now);
-  if (on.every(p => done(G, p.id))) { if (!G.done) { G.done = now; return true; } if (now - G.done >= GRACE) { advance(G, byId, rnd, now); return true; } }
+  if (awaited(G, now).every(p => done(G, p.id))) { if (!G.done) { G.done = now; return true; } if (now - G.done >= GRACE) { advance(G, byId, rnd, now); return true; } }
   else G.done = 0;
   if (now >= G.dl + 400) { advance(G, byId, rnd, now); return true; } // yolda kalan son cevaplar için 0,4 sn
   return false;
+}
+// Dürtme: cevabını veren, henüz vermeyen birini dürtebilir; aynı kişiyi 3 saniyede bir.
+function poke(G, from, to, now) {
+  const p = G.players[from], x = G.players[to];
+  if (!p || !x || from === to || G.pause || !['write', 'pick'].includes(G.phase) || !done(G, from) || done(G, to) || !online(G, now).some(o => o.id === to)) return false;
+  const k = from + '>' + to; G.pk = G.pk || {}; if (now - (G.pk[k] || -1e9) < DURT) return false;
+  G.pk[k] = now; return true;
 }
 function pause(G, on, now) { if (on && !G.pause) G.pause = Math.max(1000, G.dl - now); else if (!on && G.pause) { G.dl = now + G.pause; G.pause = 0; } }
 function skip(G, now) { // soruyu saymadan geç
   if (G.phase === 'lobby' || G.phase === 'final') return;
   if (G.phase === 'reveal') { nextRound(G, now); return; }
-  if (G.jk && G.players[G.jk]) G.players[G.jk].j++;
   G.pause = 0; nextRound(G, now);
 }
 function finish(G) { G.phase = 'final'; G.dl = 0; G.len = 0; G.pause = 0; }
@@ -395,15 +420,15 @@ function toLobby(G) { G.phase = 'lobby'; G.dl = 0; G.len = 0; G.round = 0; }
 /* Herkese giden görünüm. Doğru cevap ve yazarlar yalnız ilgili aşamada eklenir. */
 function view(G, byId, now) {
   const v = { ph: G.phase, g: G.gid, r: G.round, n: G.qs.length, cfg: G.cfg, host: G.host, left: G.pause || (G.dl ? Math.max(0, G.dl - now) : 0), len: G.len, pz: G.pause ? 1 : 0,
-    ps: plist(G).map(p => ({ id: p.id, n: p.n, c: p.c, s: p.s, j: p.j, on: p.id === G.host || (!p.off && now - p.seen < OFFLINE) ? 1 : 0, tr: p.tr, fo: p.fo, be: p.be })) };
+    ps: plist(G).map(p => ({ id: p.id, n: p.n, c: p.c, s: p.s, on: p.id === G.host || (!p.off && now - p.seen < OFFLINE) ? 1 : 0, tr: p.tr, fo: p.fo, be: p.be })) };
   if (G.phase === 'lobby' || G.phase === 'final') return v;
   const q = cur(G, byId); v.q = q.q; v.c = q.c; v.num = q.num ? 1 : 0;
   v.dn = plist(G).filter(p => done(G, p.id)).map(p => p.id);
-  if (G.phase === 'write') { v.jk = G.jk ? 1 : 0; return v; }
+  if (G.phase === 'write') return v;
   const rev = G.phase === 'reveal';
   v.o = G.opts.map(o => {
     const x = { i: o.i, t: o.t };
-    if (rev) { if (o.tr) x.tr = 1; if (o.jk) x.jk = 1; if (o.sys) x.sy = 1; x.by = o.by; x.pk = Object.keys(G.picks).filter(p => G.picks[p] === o.i); if (G.best === o.i) x.bs = 1; }
+    if (rev) { if (o.tr) x.tr = 1; if (o.sys) x.sy = 1; x.by = o.by; x.pk = Object.keys(G.picks).filter(p => G.picks[p] === o.i); if (G.best === o.i) x.bs = 1; }
     return x;
   });
   if (rev) v.gn = G.gain;
@@ -484,7 +509,6 @@ function set(el, html) { if (typeof el === 'string') el = document.getElementByI
 const ini = n => esc((n.match(/\p{L}|\d/u) || ['?'])[0].toLocaleUpperCase('tr'));
 const ava = (p, x = '') => `<span class="av c${p.c}${p.on === 0 ? ' off' : ''} ${x}" aria-hidden="true">${ini(p.n)}</span>`;
 const P = id => (S && S.ps.find(p => p.id === id)) || { id, n: 'Ayrılan oyuncu', c: 6, s: 0, on: 0 };
-const mine = () => S && S.ps.find(p => p.id === me.id);
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ve ' + a[a.length - 1];
 function toast(t, ms = 2600) { note = t; noteT = Date.now() + ms; const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.x); toast.x = setTimeout(() => { e.hidden = true; }, ms); }
 
@@ -493,13 +517,19 @@ const RULES = `<ul class="kural">
 <li>Sahteler gerçek cevapla karışır, herkes doğruyu arar.</li>
 <li>Doğruyu bulursan <b>1 puan</b>.</li>
 <li>Sahtene kanan her kişi için <b>2 puan</b>.</li>
-<li>Joker sahteyi senin yerine yazar. Oyun boyunca 3 hakkın var, her turda ilk basan alır. Kanan kişi başına <b>1 puan</b> getirir.</li>
-<li>3 ve daha fazla kişi oynarken senden başka herkes senin sahteni işaretlerse <b>2 puan</b> daha. Joker sahtesi bunu getirmez.</li></ul>`;
+<li>3 ve daha fazla kişi oynarken senden başka herkes senin sahteni işaretlerse <b>2 puan</b> daha.</li>
+<li>Herkes bitirince süre beklenmez. Oyalananı <b>dürtebilirsin</b>.</li></ul>`;
 
 // ---------- ana ekran ----------
+function setPh(x) { // soru ekranlarında duvar ile masa renk değiştirir, telefonun üst çubuğu da uyar
+  if (document.body.dataset.ph === x) return;
+  document.body.dataset.ph = document.documentElement.dataset.ph = x;
+  const c = ['write', 'pick', 'reveal'].includes(x) ? ['#1c6672', '#0f424b'] : ['#e4eee8', '#12282d'];
+  document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => { m.content = c[i]; });
+}
 function home() {
   const inv = room && !isHost, key = LS.get('key');
-  document.body.dataset.ph = 'home';
+  setPh('home');
   set('bar', '');
   set('ust', `<h1 class="ad">${LOGO}</h1><p class="giris">${inv ? 'Arkadaşların seni bekliyor. Adını yaz, odaya gir.' : 'Soruya inandırıcı bir sahte cevap yaz, arkadaşların yutsun. Sen doğrusunu bul.'}</p>`);
   const name = `<label class="alan"><span>Adın</span><input id="ad" maxlength="14" autocomplete="nickname" enterkeyhint="done" value="${esc(me.n)}" placeholder="Masadaki adın"></label>`;
@@ -547,6 +577,7 @@ async function hostRoom(code) {
   const old = JSON.parse(LS.get('g:' + code) || 'null');
   if (old) { G = old; me.id = G.host; SS.set('pid:' + code, me.id); if (G.players[me.id]) me.n = me.n || G.players[me.id].n; }
   else { G = newGame(code, me.id, Date.now()); const c = JSON.parse(LS.get('cfg') || 'null'); if (c) G.cfg = c; }
+  if (!SURELER.includes(G.cfg.t)) G.cfg.t = 25;
   join(G, me.id, me.n, Date.now()); awake(); push();
   try { net = await openNet(code, true, onPlayerMsg, onConn); } catch (e) { toast('Bağlantı kurulamadı, yeniden deneniyor.'); }
 }
@@ -567,17 +598,24 @@ const pushSoon = () => { if (!pushT) pushT = setTimeout(push, 90); };
 function onPlayerMsg(o) {
   if (!G || !o.id) return; const now = Date.now();
   if (o.k === 'bye') { leave(G, o.id, now); pushSoon(); return; }
+  if (o.k === 'd') { pokeTo(o.id, o.to); return; }
   if (o.k !== 'i') return;
   if (G.ban && G.ban[o.id]) { net.send({ k: 'p', to: o.id, r: { k: 'out' } }); return; }
   const had = G.players[o.id], back = had && (had.off || now - had.seen > OFFLINE), j = join(G, o.id, o.n, now);
   if (j === 'full') { net.send({ k: 'p', to: o.id, r: { k: 'full' } }); return; }
+  away(G, o.id, o.aw, now);
   if (j === 'new' || back || o.hi) pushSoon();
   if (o.w) handle(o.id, o.w, r => net.send({ k: 'p', to: o.id, r }));
 }
 function handle(pid, w, reply) {
-  const before = JSON.stringify([G.jk, Object.keys(G.fakes || {}).length, G.picks, G.ready]);
+  const before = JSON.stringify([Object.keys(G.fakes || {}).length, G.picks, G.ready]);
   const r = act(G, pid, w, byId, Math.random, Date.now()); if (r) reply({ ...r, g: G.gid });
-  if (before !== JSON.stringify([G.jk, Object.keys(G.fakes || {}).length, G.picks, G.ready])) pushSoon();
+  if (before !== JSON.stringify([Object.keys(G.fakes || {}).length, G.picks, G.ready])) pushSoon();
+}
+function pokeTo(from, to) {
+  if (!G || !poke(G, from, to, Date.now())) return;
+  const p = G.players[from], x = { k: 'durt', g: G.gid, r: G.round, n: p.n, c: p.c };
+  if (to === me.id) private_(x); else if (net) net.send({ k: 'p', to, r: x });
 }
 function hostLoop() {
   if (!isHost || !G) return; const now = Date.now(), gap = now - lastTick; lastTick = now;
@@ -592,8 +630,8 @@ function hostLoop() {
 
 // ---------- oyuncu ----------
 function say(hi) { // isteğimi gönder; aynı mesajın tekrarı zararsız
-  if (!room || state === 'home') return; const w = S && my.g === S.g && my.r === S.r ? { g: my.g, r: my.r, f: my.sent ? undefined : my.f, a: my.a, j: my.j, c: my.c, y: my.y } : null;
-  if (isHost) { if (w && G) handle(me.id, w, private_); } else if (net) net.send({ k: 'i', id: me.id, n: me.n, w, hi: hi ? 1 : 0 });
+  if (!room || state === 'home') return; const w = S && my.g === S.g && my.r === S.r ? { g: my.g, r: my.r, f: my.sent ? undefined : my.f, a: my.a, c: my.c, y: my.y } : null;
+  if (isHost) { if (w && G) handle(me.id, w, private_); } else if (net) net.send({ k: 'i', id: me.id, n: me.n, w, hi: hi ? 1 : 0, aw: document.visibilityState === 'hidden' ? 1 : 0 });
 }
 function onHostMsg(o) {
   if (o.k === 's') { if (o.V !== VER) { state = 'old'; render(); return; } gotState(o.v); }
@@ -603,13 +641,21 @@ function private_(r) {
   if (r.k === 'full') { state = 'full'; render(); return; }
   if (r.k === 'out') { state = 'out'; render(); return; }
   if (r.g !== my.g || r.r !== my.r) return;
+  if (r.k === 'durt') { poked(r); return; }
   if (r.k === 'ok') { my.own = r.t; my.sent = 1; my.f = r.t; }
-  else if (r.k === 'joker') { my.own = r.t; my.sent = 1; my.jk = 1; my.j = 0; }
   else if (r.k === 'truth' || r.k === 'empty') { if (r.a !== my.a || !my.f) return; my.last = my.f; my.f = ''; my.err = r.k === 'truth' ? 'Bu gerçek cevap. Bir sahte uydur, doğruyu birazdan seçersin.' : 'Harf ya da rakam yaz.'; }
-  else if (r.k === 'late') { my.j = 0; my.err = 'Jokeri bu tur başkası kaptı. Hakkın duruyor.'; }
-  else if (r.k === 'nojoker') { my.j = 0; my.err = 'Joker hakkın kalmadı.'; }
   else if (r.k === 'own') { my.no = [...(my.no || []), r.i]; if (my.c === r.i) my.c = null; toast('Bu senin sahten, başka birini seç.'); }
   saveMy(); render();
+}
+// ---------- dürtme ----------
+const pokes = {}; let pokeX = 0;
+function poked(r) {
+  if ((S.dn || []).includes(me.id)) return;
+  const e = $('#durt'), v = window.visualViewport; // klavye açıkken de görünen alanın tepesinde dursun
+  e.innerHTML = `${ava({ n: r.n, c: r.c })}<b>${esc(r.n)} seni dürttü</b>`; e.style.top = Math.round((v ? v.offsetTop : 0) + 12) + 'px'; e.hidden = false;
+  document.body.classList.remove('sars'); void document.body.offsetWidth; document.body.classList.add('sars');
+  if (navigator.vibrate) try { navigator.vibrate([90, 60, 90, 60, 160]); } catch (x) {}
+  clearTimeout(pokeX); pokeX = setTimeout(() => { e.hidden = true; document.body.classList.remove('sars'); }, 2400);
 }
 let lastPh = '';
 function gotState(v) {
@@ -617,14 +663,14 @@ function gotState(v) {
   S = v; Sat = now; if (state === 'joining' || state === 'old' || state === 'full') state = 'in';
   const t = now + v.left; if (ph !== lastPh || Math.abs(t - dl) > 700 || v.pz) dl = t;
   if (my.g !== v.g || my.r !== v.r) { my = { g: v.g, r: v.r }; saveMy(); }
-  if (ph !== lastPh) { lastPh = ph; if (navigator.vibrate && v.ph !== 'lobby' && navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate(35); } catch (e) {} window.scrollTo(0, 0); }
+  if (ph !== lastPh) { lastPh = ph; $('#durt').hidden = true; if (navigator.vibrate && v.ph !== 'lobby' && navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate(35); } catch (e) {} window.scrollTo(0, 0); }
   render();
 }
 
 // ---------- oyun ekranları ----------
 function render() {
   if (state === 'home') return home();
-  document.body.dataset.ph = S && state === 'in' ? S.ph : 'bekle';
+  setPh(S && state === 'in' ? S.ph : 'bekle');
   if (state !== 'in' || !S) {
     const T = { joining: ['Odaya bağlanılıyor', 'Oda sahibi çevrimiçiyse birkaç saniye sürer.'], full: ['Oda dolu', 'Bu odada zaten 8 kişi var.'], out: ['Odadan çıkarıldın', 'Oda sahibi seni oyundan çıkardı.'], old: ['Sayfayı yenile', 'Oda sahibi oyunun başka bir sürümünü açmış. Sayfayı yenileyince eşitlenir.'] }[state];
     set('bar', ''); set('ust', `<h2>${T[0]}</h2><p class="giris">${T[1]}</p>`); set('a1', `<div class="form"><p class="ince">Oda kodu ${esc(fmt(room || ''))}</p>${state === 'old' ? '<button class="ana" data-act="reload">Yenile</button>' : ''}<button class="yan" data-act="quit">Ana ekrana dön</button></div>`); set('a2', ''); set('a3', ''); live(); return;
@@ -643,7 +689,7 @@ function lobby() {
   if (isHost) {
     const seg = (k, vals, u) => `<div class="seg" role="group">${vals.map(x => `<button data-act="cfg" data-k="${k}" data-v="${x}" aria-pressed="${c[k] === x}">${x}${u}</button>`).join('')}</div>`;
     const min = Math.max(1, Math.round(c.n * (c.t * .8 + 18 + 14) / 60));
-    set('a1', `${ps}<div class="ayar"><h3>Soru sayısı</h3>${seg('n', [5, 10, 15], '')}<h3>Yazma süresi</h3>${seg('t', [30, 45, 60], ' sn')}<h3>Kategoriler</h3><div class="kat"><button data-act="cat" data-v="*" aria-pressed="${all}">Karışık</button>${CATS.map(k => `<button data-act="cat" data-v="${k}" aria-pressed="${!all && c.cats.includes(k)}">${k}</button>`).join('')}</div></div>`);
+    set('a1', `${ps}<div class="ayar"><h3>Soru sayısı</h3>${seg('n', [5, 10, 15], '')}<h3>Yazma süresi</h3>${seg('t', SURELER, ' sn')}<h3>Kategoriler</h3><div class="kat"><button data-act="cat" data-v="*" aria-pressed="${all}">Karışık</button>${CATS.map(k => `<button data-act="cat" data-v="${k}" aria-pressed="${!all && c.cats.includes(k)}">${k}</button>`).join('')}</div></div>`);
     set('a3', `<button class="ana" data-act="start">Oyunu başlat</button><p class="ince">Yaklaşık ${min} dakika sürer.</p>`);
   } else {
     set('a1', `${ps}<div class="ayar"><p>${c.n} soru, yazma süresi ${c.t} saniye. ${all ? 'Kategori: Karışık.' : 'Kategoriler: ' + esc(list(c.cats)) + '.'}</p><details><summary>Nasıl oynanır?</summary>${RULES}</details></div>`);
@@ -652,45 +698,49 @@ function lobby() {
   set('a2', '');
 }
 const qHead = x => `<p class="katad">${esc(S.c)}</p><h2 class="soru">${esc(S.q)}</h2>${x || ''}`;
-const who = lbl => { // kim bitirdi
-  const on = S.ps.filter(p => p.on), d = S.dn || [], wait = on.filter(p => !d.includes(p.id));
-  return `<div class="kim" aria-label="Bitirenler">${S.ps.map(p => ava(p, d.includes(p.id) ? 'tam' : p.on ? 'yok' : '')).join('')}</div><p class="ince">${!wait.length ? 'Herkes tamam.' : wait.length === 1 && wait[0].id === me.id ? (on.length > 1 ? 'Herkes seni bekliyor.' : 'Sıra sende.') : (wait.length > 3 ? wait.length + ' kişi' : esc(list(wait.map(p => p.id === me.id ? 'sen' : p.n).sort((a, b) => (a === 'sen') - (b === 'sen'))))) + ' ' + lbl + '.'}</p>`;
+const who = lbl => { // kim bitirdi, kim bekleniyor; bitiren bekleneni dürtebilir
+  const on = S.ps.filter(p => p.on), d = S.dn || [], wait = on.filter(p => !d.includes(p.id)), ben = d.includes(me.id), now = Date.now();
+  const kim = `<div class="kim" aria-label="Bitirenler">${S.ps.map(p => ava(p, d.includes(p.id) ? 'tam' : p.on ? 'yok' : '')).join('')}</div>`;
+  if (ben && wait.length) return `${kim}<p class="ince">Beklenenler. Oyalananı dürt.</p><ul class="durtler">${wait.map(p => { const x = now - (pokes[p.id] || 0) < 3000; return `<li><button class="durt" data-act="poke" data-id="${p.id}" ${x || S.pz ? 'disabled' : ''}>${ava(p)}<span>${esc(p.n)}</span><b>${x ? 'Dürttün' : 'Dürt'}</b></button></li>`; }).join('')}</ul>`;
+  return `${kim}<p class="ince">${!wait.length ? 'Herkes tamam.' : wait.length === 1 && wait[0].id === me.id ? (on.length > 1 ? 'Herkes seni bekliyor.' : 'Sıra sende.') : (wait.length > 3 ? wait.length + ' kişi' : esc(list(wait.map(p => p.id === me.id ? 'sen' : p.n).sort((a, b) => (a === 'sen') - (b === 'sen'))))) + ' ' + lbl + '.'}</p>`;
 };
 function write() {
   set('ust', qHead());
-  const p = mine() || { j: 0 };
   if (my.sent) {
-    set('a1', `<div class="form"><p class="etiket">${my.jk ? 'Jokerin senin yerine yazdığı' : 'Yazdığın sahte'}</p><div class="tas benim">${esc(my.own)}</div></div>`);
+    set('a1', `<div class="form"><p class="etiket">Yazdığın sahte</p><div class="tas benim">${esc(my.own)}</div></div>`);
   } else {
-    set('a1', `<form class="form" id="fsahte" autocomplete="off"><label class="alan"><span>${S.num ? 'İnandırıcı bir sayı uydur' : 'İnandırıcı bir sahte cevap uydur'}</span><input id="sahte" maxlength="30" autocapitalize="none" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false" ${S.num ? 'inputmode="numeric" placeholder="Rakamla yaz"' : 'placeholder="En çok 30 harf"'}></label><p class="uyari" id="msg" role="alert"></p><button class="ana" type="submit" id="gonder">Gönder</button><div id="jk"></div></form>`);
+    set('a1', `<form class="form" id="fsahte" autocomplete="off"><label class="alan"><span>${S.num ? 'İnandırıcı bir sayı uydur' : 'İnandırıcı bir sahte cevap uydur'}</span><input id="sahte" maxlength="30" autocapitalize="none" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false" ${S.num ? 'inputmode="numeric" placeholder="Rakamla yaz"' : 'placeholder="En çok 30 harf"'}></label><p class="uyari" id="msg" role="alert"></p><button class="ana" type="submit" id="gonder">Gönder</button></form>`);
     const i = $('#sahte'); if (my.last && i && !i.value) { i.value = my.last; my.last = ''; i.select(); }
     msg(my.err || ''); const b = $('#gonder'); if (b) { b.disabled = !!my.f; b.textContent = my.f ? 'Gönderiliyor' : 'Gönder'; }
-    set('jk', S.jk ? '<p class="ince">Bu turun jokeri kullanıldı.</p>' : p.j > 0 ? `<button type="button" class="joker" data-act="joker" ${my.j ? 'disabled' : ''}>Joker yazsın <i>${p.j} hakkın var</i></button>` : '<p class="ince">Joker hakkın bitti.</p>');
   }
   set('a2', who('yazacak')); set('a3', '');
 }
 const ownOpt = o => (my.no || []).includes(o.i) || (my.sent && norm(o.t) === norm(my.own));
 function pick() {
   set('ust', qHead('<p class="gorev">Doğrusu hangisi?</p>'));
-  set('a1', `<div class="taslar${S.o.length > 6 ? ' sik' : ''}">${S.o.map(o => { const w = ownOpt(o); return `<button class="tas${my.c === o.i ? ' sec' : ''}" data-act="pick" data-i="${o.i}" aria-pressed="${my.c === o.i}" ${w ? 'disabled' : ''}>${esc(o.t)}${w ? `<small>${my.jk ? 'jokerinin sahtesi' : 'senin sahten'}</small>` : ''}</button>`; }).join('')}</div>`);
+  set('a1', `<div class="taslar${S.o.length > 6 ? ' sik' : ''}">${S.o.map(o => { const w = ownOpt(o); return `<button class="tas${my.c === o.i ? ' sec' : ''}" data-act="pick" data-i="${o.i}" aria-pressed="${my.c === o.i}" ${w ? 'disabled' : ''}>${esc(o.t)}${w ? '<small>senin sahten</small>' : ''}</button>`; }).join('')}</div>`);
   set('a2', who('seçecek')); set('a3', '');
 }
-const verdict = () => { const t = S.o.find(o => o.tr); return `<div class="dogru"><span>Doğru cevap</span><b>${esc(t.t)}</b></div><p class="gorev">${my.c === t.i ? 'Zokayı yutmadın, bildin.' : my.c == null ? 'Bu tur seçim yapmadın.' : 'Zokayı yuttun: ' + esc((S.o.find(o => o.i === my.c) || { t: '' }).t)}</p>`; };
+const kisi = (id, x) => `<span class="kisi ${x}">${ava(P(id))}<b>${id === me.id ? 'Sen' : esc(P(id).n)}</b></span>`;
+const kisiler = (ids, x) => ids.map(i => kisi(i, x)).join('');
+const names = ids => esc(list(ids.map(i => P(i).n)));
+const verdict = () => {
+  const t = S.o.find(o => o.tr), c = S.o.find(o => o.i === my.c), av = S.o.find(o => o.by.includes(me.id)), kurban = av ? av.pk.filter(i => i !== me.id) : [];
+  const ben = my.c === t.i ? 'Zokayı yutmadın, bildin.' : !c ? 'Bu tur seçim yapmadın.' : c.sy ? 'Oyunun zokasını yuttun.' : `Zokayı yuttun. Yazan: ${names(c.by)}.`;
+  return `<div class="dogru"><span>Doğru cevap</span><b>${esc(t.t)}</b></div><p class="hukum">${ben}</p>${kurban.length ? `<p class="hukum av-var">Senin zokanı ${names(kurban)} yuttu.</p>` : ''}`;
+};
 function reveal() {
   set('ust', qHead(verdict()));
-  const names = ids => esc(list(ids.map(i => i === me.id ? 'sen' : P(i).n)));
-  const by = o => o.sy ? 'Oyunun sahtesi' : 'Yazan: ' + names(o.by) + (o.jk ? ' (joker)' : '');
-  const fk = S.o.filter(o => !o.tr), f = fk.filter(o => o.pk.length || o.bs).sort((a, b) => b.pk.length - a.pk.length), idle = fk.filter(o => !o.pk.length && !o.bs && o.by.length), sys = fk.filter(o => o.sy && !o.pk.length);
-  const t = S.o.find(o => o.tr);
-  const row = o => `<li class="sonuc"><div class="us"><b>${esc(o.t)}</b>${o.pk.length ? `<span class="yutan">${o.pk.map(i => ava(P(i))).join('')}</span>` : ''}</div><p>${by(o)}${o.pk.length ? '. Yutan: ' + names(o.pk) : '. Kimse yutmadı'}.${o.bs ? ' <em>Herkesi kandırdı, +2 puan</em>' : ''}</p></li>`;
+  const t = S.o.find(o => o.tr), fk = S.o.filter(o => !o.tr), f = fk.filter(o => o.pk.length).sort((a, b) => !!a.sy - !!b.sy || b.pk.length - a.pk.length), idle = fk.filter(o => !o.pk.length && o.by.length), sys = fk.filter(o => o.sy && !o.pk.length);
+  const row = o => `<li class="zoka${o.sy ? ' oyun' : ''}"><p class="yem">${esc(o.t)}</p><div class="zkim"><span class="rol">Yazan</span><div>${o.sy ? '<span class="kisi bos"><b>Oyunun kendisi</b></span>' : kisiler(o.by, 'yazan')}</div></div><div class="zkim"><span class="rol">Yutan</span><div>${kisiler(o.pk, 'yutan')}</div></div>${o.bs ? '<p class="hepsi">Herkesi kandırdı, +2 puan</p>' : ''}</li>`;
   const st = [...S.ps].sort((a, b) => b.s - a.s || a.n.localeCompare(b.n, 'tr'));
-  set('a1', `<p class="etiket">${t.pk.length ? 'Doğruyu bulan: ' + names(t.pk) : 'Doğruyu kimse bulamadı'}</p><ul class="sonuclar">${f.map(row).join('')}</ul>${idle.length ? `<p class="kalan">Kimsenin yutmadığı: ${idle.map(o => `<b>${esc(o.t)}</b> (${names(o.by)}${o.jk ? ', joker' : ''})`).join(', ')}</p>` : ''}${sys.length ? `<p class="ince">Oyunun kattığı: ${esc(list(sys.map(o => o.t)))}</p>` : ''}${table(st, 1)}`);
+  set('a1', `<div class="zkim bilen"><span class="rol">Doğruyu bulan</span><div>${t.pk.length ? kisiler(t.pk, 'dogrucu') : '<span class="kisi bos"><b>Kimse bulamadı</b></span>'}</div></div><ul class="zokalar">${f.map(row).join('')}</ul>${idle.length ? `<h3 class="ara">Kimsenin yutmadıkları</h3><ul class="tutmayan">${idle.map(o => `<li><span>${esc(o.t)}</span><div>${kisiler(o.by, 'sade')}</div></li>`).join('')}</ul>` : ''}${sys.length ? `<p class="ince">Oyunun kattığı: ${esc(list(sys.map(o => o.t)))}</p>` : ''}${table(st, 1)}`);
   const y = my.y || (S.dn || []).includes(me.id), on = S.ps.filter(p => p.on), k = on.filter(p => (S.dn || []).includes(p.id)).length;
   set('a2', ''); set('a3', `<button class="ana" data-act="ready" ${y ? 'disabled' : ''}>${y ? `${k}/${on.length} kişi hazır` : S.r === S.n ? 'Sonucu gör' : 'Sonraki soru'}</button>`);
 }
 function table(st, gain) {
   const gn = S.gn || {};
-  return `<table class="puan"><caption>Puan durumu</caption><tbody>${st.map(p => { const g = gn[p.id], why = g && gain ? [g.t && 'doğru', g.f && g.f / 2 + ' kişi kandı', g.j && 'jokere ' + g.j + ' kişi kandı', g.b && 'herkesi kandırdı'].filter(Boolean).join(', ') : ''; return `<tr class="${p.id === me.id ? 'ben' : ''}"><td>${ava(p)}</td><td>${esc(p.n)}${why ? `<small>${why}</small>` : ''}</td><td class="art">${g && gain && g.sum ? '+' + g.sum : ''}</td><td class="top">${p.s}</td></tr>`; }).join('')}</tbody></table>`;
+  return `<table class="puan"><caption>Puan durumu</caption><tbody>${st.map(p => { const g = gn[p.id], why = g && gain ? [g.t && 'doğru', g.f && g.f / 2 + ' kişi kandı', g.b && 'herkesi kandırdı'].filter(Boolean).join(', ') : ''; return `<tr class="${p.id === me.id ? 'ben' : ''}"><td>${ava(p)}</td><td>${esc(p.n)}${why ? `<small>${why}</small>` : ''}</td><td class="art">${g && gain && g.sum ? '+' + g.sum : ''}</td><td class="top">${p.s}</td></tr>`; }).join('')}</tbody></table>`;
 }
 function final() {
   const st = [...S.ps].sort((a, b) => b.s - a.s || a.n.localeCompare(b.n, 'tr')), w = st.filter(p => p.s === st[0].s), b = k => { const m = Math.max(...S.ps.map(p => p[k])); return m > 0 ? [list(S.ps.filter(p => p[k] === m).map(p => esc(p.n))), m] : null; };
@@ -750,7 +800,7 @@ const ACT = {
   again() { toLobby(G); push(); }, pause() { pause(G, !G.pause, Date.now()); push(); closeSheet(); },
   skip() { skip(G, Date.now()); push(); closeSheet(); }, finish() { finish(G); push(); closeSheet(); },
   kick(b) { const id = b.dataset.id; (G.ban = G.ban || {})[id] = 1; kick(G, id); net && net.send({ k: 'p', to: id, r: { k: 'out' } }); push(); sheet(); },
-  joker() { my.j = 1; my.err = ''; saveMy(); say(); render(); },
+  poke(b) { const id = b.dataset.id; pokes[id] = Date.now(); if (isHost) pokeTo(me.id, id); else if (net) net.send({ k: 'd', id: me.id, to: id }); render(); setTimeout(() => { if (S && state === 'in') render(); }, 3050); },
   pick(b) { my.c = +b.dataset.i; saveMy(); say(); render(); }, ready() { my.y = 1; saveMy(); say(); render(); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) ACT[b.dataset.act](b); else if (e.target.id === 'sheet') closeSheet(); });
@@ -761,7 +811,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Enter' || state !== '
 let wl = null; async function awake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
 setInterval(hostLoop, 200); setInterval(live, 200);
 setInterval(() => { if (room && me.id && state !== 'home') { LS.set('pid:' + room, JSON.stringify({ id: me.id, t: Date.now() })); if (!['full', 'out'].includes(state)) say(); } }, 3000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || !room || state === 'home') return; awake(); if (net) net.wake(); hostLoop(); say(1); });
+document.addEventListener('visibilitychange', () => { if (!room || state === 'home') return; if (document.visibilityState !== 'visible') { if (!isHost) say(); return; } awake(); if (net) net.wake(); hostLoop(); say(1); });
 window.addEventListener('pageshow', e => { if (e.persisted && net) { net.wake(); say(1); } });
 window.addEventListener('pagehide', () => { if (net && !isHost) net.send({ k: 'bye', id: me.id }); });
 window.addEventListener('hashchange', () => { if (hashRoom() !== room) location.reload(); });
