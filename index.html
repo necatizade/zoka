@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="surum" content="736197061d">
+<meta name="surum" content="a36b80472e">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zoka</title>
 <meta name="description" content="Odaya gir, soruya inandırıcı bir sahte cevap yaz, arkadaşların yutsun.">
@@ -246,6 +246,7 @@ dialog::backdrop{background:rgba(6,22,46,.62)}
 #sh h2{font:400 26px/1.1 Paytone,sans-serif}#sh .davet{margin:0}#sh .cizgi{border-color:var(--lac);box-shadow:0 5px 0 #a9c0d3}
 .anahtarlar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .anahtarlar button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:8px 12px 8px 15px;border-radius:17px;background:#e4eef6;font-weight:750;font-size:16px;text-align:left}
+.anahtarlar.tek{grid-template-columns:1fr}.anahtarlar small{display:block;margin-top:2px;font-weight:500;font-size:14.5px;line-height:1.3}
 .anahtarlar i{flex:none;width:50px;height:30px;border-radius:99px;background:#8fa5b9;position:relative;transition:background .15s}.anahtarlar i:after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
 .anahtarlar [aria-checked=true] i{background:#12a368}.anahtarlar [aria-checked=true] i:after{transform:translateX(20px)}
 .yonet{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.mini{font-weight:750;font-size:15px;min-height:44px;padding:8px 14px;background:#e4eef6;border-radius:13px}
@@ -382,7 +383,7 @@ function draw(pool, cats, n, used, rnd) {
 
 // ---- durum ----
 function newGame(room, hostPid, now) {
-  return { room, host: hostPid, phase: 'lobby', gid: 0, cfg: { cats: [], n: 10, t: 25 }, players: {}, ord: 0, round: 0, qs: [], dl: 0, len: 0, pause: 0, made: now };
+  return { room, host: hostPid, phase: 'lobby', gid: 0, cfg: { cats: [], n: 10, t: 25, sh: 0 }, players: {}, ord: 0, round: 0, qs: [], dl: 0, len: 0, pause: 0, made: now };
 }
 const plist = G => Object.keys(G.players).map(id => ({ id, ...G.players[id] })).sort((a, b) => a.o - b.o);
 const online = (G, now) => plist(G).filter(p => p.id === G.host || (!p.off && now - p.seen < OFFLINE));
@@ -424,7 +425,7 @@ function nextRound(G, now) {
 }
 const cur = (G, byId) => byId[G.qs[G.round - 1]];
 
-// 4 ve daha fazla kişiyle oynanan oyunda oyun hiç sahte eklemez. Oyundaki herkes sayılır; ekranı kapanan ya da bağlantısı kopan oyuncu sayıyı düşürmez.
+// Şıkları 5'e oyunun sahteleri tamamlar. 4 ve daha fazla kişide bunu yalnız oda sahibi açtıysa (cfg.sh) yapar. Oyundaki herkes sayılır; ekranı kapanan ya da bağlantısı kopan oyuncu sayıyı düşürmez.
 function buildOpts(G, q, rnd) {
   const m = []; // {t, by, sys, tr}
   const add = (t, e) => {
@@ -433,7 +434,7 @@ function buildOpts(G, q, rnd) {
   };
   m.push({ t: sade(kucuk(q.a)), by: [], tr: 1 });
   for (const p of plist(G)) { const f = G.fakes[p.id]; if (f) add(f.t, { by: [p.id] }); }
-  if (Object.keys(G.players).length < SAHTESIZ) for (const f of shuffle(q.f, rnd)) { if (m.length >= MINOPT) break; if (!m.some(o => near(norm(o.t), norm(f)))) m.push({ t: dress(f), by: [], sys: 1 }); }
+  if (G.cfg.sh || Object.keys(G.players).length < SAHTESIZ) for (const f of shuffle(q.f, rnd)) { if (m.length >= MINOPT) break; if (!m.some(o => near(norm(o.t), norm(f)))) m.push({ t: dress(f), by: [], sys: 1 }); }
   return shuffle(m, rnd).map((o, i) => ({ i, ...o }));
 }
 const pickSec = n => n <= 5 ? 20 : n === 6 ? 23 : n === 7 ? 26 : 30;
@@ -963,10 +964,10 @@ function lobby() {
   if (isHost) {
     const seg = (k, vals, u) => `<div class="seg" role="group">${vals.map(x => `<button data-act="cfg" data-k="${k}" data-v="${x}" aria-pressed="${c[k] === x}">${x}${u}</button>`).join('')}</div>`;
     const min = Math.max(1, Math.round(c.n * (c.t * .8 + 18 + 14) / 60));
-    set('a1', `${ps}<div class="ayar kart"><h3>Soru sayısı</h3>${seg('n', [5, 10, 15], '')}<h3>Yazma süresi</h3>${seg('t', SURELER, ' sn')}<h3>Kategoriler</h3><div class="kat"><button data-act="cat" data-v="*" aria-pressed="${all}" style="--kr:${katRenk('Karışık')}">${katSim('Karışık')}<span>Karışık</span></button>${CATS.map(k => `<button data-act="cat" data-v="${k}" aria-pressed="${!all && c.cats.includes(k)}" style="--kr:${katRenk(k)}">${katSim(k)}<span>${k}</span></button>`).join('')}</div></div>`);
+    set('a1', `${ps}<div class="ayar kart"><h3>Soru sayısı</h3>${seg('n', [5, 10, 15], '')}<h3>Yazma süresi</h3>${seg('t', SURELER, ' sn')}<h3>4 ve daha fazla kişide</h3><div class="anahtarlar tek"><button role="switch" aria-checked="${!!c.sh}" data-act="sahteci"><span>Oyun da sahte cevap eklesin<small>${c.sh ? 'Şık sayısı 5’ten azsa kalanını oyun tamamlar.' : 'Yalnız oyuncuların yazdıkları çıkar.'}</small></span><i></i></button></div><h3>Kategoriler</h3><div class="kat"><button data-act="cat" data-v="*" aria-pressed="${all}" style="--kr:${katRenk('Karışık')}">${katSim('Karışık')}<span>Karışık</span></button>${CATS.map(k => `<button data-act="cat" data-v="${k}" aria-pressed="${!all && c.cats.includes(k)}" style="--kr:${katRenk(k)}">${katSim(k)}<span>${k}</span></button>`).join('')}</div></div>`);
     set('a3', `<button class="ana" data-act="start">Oyunu başlat<small>yaklaşık ${min} dakika</small></button>`);
   } else {
-    set('a1', `${ps}<div class="ayar kart"><p>${c.n} soru, yazma süresi ${c.t} saniye. ${all ? 'Kategori: Karışık.' : 'Kategoriler: ' + esc(list(c.cats)) + '.'}</p><details><summary>Nasıl oynanır?</summary>${RULES}</details></div>`);
+    set('a1', `${ps}<div class="ayar kart"><p>${c.n} soru, yazma süresi ${c.t} saniye. ${all ? 'Kategori: Karışık.' : 'Kategoriler: ' + esc(list(c.cats)) + '.'}${c.sh ? ' Şık azsa oyun da sahte cevap ekler.' : ''}</p><details><summary>Nasıl oynanır?</summary>${RULES}</details></div>`);
     set('a3', '<p class="bekle">Oda sahibi başlatınca oyun açılır.</p>');
   }
   set('a2', '');
@@ -1077,6 +1078,7 @@ const ACT = {
   reload() { location.reload(); }, quit() { quit(); }, sheet, close: closeSheet, copy,
   async share() { const u = link(); if (navigator.share) { try { await navigator.share({ title: 'Zoka', text: 'Zoka oynuyoruz, masaya gel.', url: u }); } catch (e) { if (e.name !== 'AbortError') copy(); } } else copy(); },
   cfg(b) { G.cfg[b.dataset.k] = +b.dataset.v; LS.set('cfg', JSON.stringify(G.cfg)); push(); },
+  sahteci() { G.cfg.sh = G.cfg.sh ? 0 : 1; LS.set('cfg', JSON.stringify(G.cfg)); push(); },
   cat(b) { const v = b.dataset.v, c = G.cfg.cats; G.cfg.cats = v === '*' ? [] : c.includes(v) ? c.filter(x => x !== v) : [...c, v]; if (G.cfg.cats.length === CATS.length) G.cfg.cats = []; LS.set('cfg', JSON.stringify(G.cfg)); push(); },
   start() {
     let used = JSON.parse(LS.get('used') || '[]'); start(G, pool, used, Math.random, Date.now());

@@ -4,7 +4,7 @@ Arkadaşlarla tarayıcıdan oynanan blöf bilgi oyunu (en çok 8 kişi).
 
 - Soru gelir, herkes inandırıcı bir sahte cevap yazar. Sahteler gerçek cevapla karışır, herkes doğruyu arar.
 - Doğruyu bulmak 1 puan, sahtene kanan her kişi 2 puan.
-- 1-3 kişi oynarken şık sayısı 5'ten azsa kalanını oyun kendi sahteleriyle tamamlar. 4 ve daha fazla kişiyle oyun hiç sahte eklemez; kimse yazmadıysa doğrudan doğru cevap gösterilir.
+- 1-3 kişi oynarken şık sayısı 5'ten azsa kalanını oyun kendi sahteleriyle tamamlar. 4 ve daha fazla kişide bunu yalnız oda sahibi ayarlardan açtıysa yapar; kapalıyken kimse yazmadıysa doğrudan doğru cevap gösterilir.
 - Doğru cevabı ya da başka birinin yazdığı sahteyi yazan aynı uyarıyı görür: "Başka bir cevap yaz". Hangisi olduğu söylenmez.
 - 3 ve daha fazla kişi oynarken, yazarı dışında herkes aynı sahteyi işaretlerse yazarına 2 puan daha.
 - Yazma süresi 20, 25 ya da 30 saniye. Herkes bitirince süre beklenmez; bitiren, oyalananı dürtebilir.
