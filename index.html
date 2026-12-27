@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta name="surum" content="736197061d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zoka</title>
 <meta name="description" content="Odaya gir, soruya inandırıcı bir sahte cevap yaz, arkadaşların yutsun.">
@@ -746,6 +747,20 @@ const RULES = `<ul class="kural">
 <li>3 ve daha fazla kişi oynarken senden başka herkes senin sahteni işaretlerse <b>2 puan</b> daha.</li>
 <li>Herkes bitirince süre beklenmez. Oyalananı <b>dürtebilirsin</b>.</li></ul>`;
 
+// ---------- güncel sürüm ----------
+// Tarayıcı eski sayfayı 10 dakika saklayabiliyor. Ana ekranda yeni sürüm görülürse sayfa kendini yeniler; oyun sürerken bakılmaz.
+let bakT = 0;
+async function guncel() { // sayfa yenilenecekse false
+  if (Date.now() - bakT < 4000) return true; bakT = Date.now();
+  try {
+    const c = new AbortController(), x = setTimeout(() => c.abort(), 3000), m = document.querySelector('meta[name=surum]').content;
+    const y = ((await (await fetch(location.pathname, { cache: 'no-cache', signal: c.signal })).text()).match(/name="surum" content="(\w+)"/) || [])[1]; clearTimeout(x);
+    if (!y || y === m || SS.get('yeni') === y || state !== 'home' || ['#kod', '#kur'].some(k => $(k) && $(k).value)) return true;
+    SS.set('yeni', y); SS.set('haber', '1'); const i = $('#ad'); if (i && i.value.trim()) LS.set('name', clean(i.value, 14));
+    location.reload(); return false;
+  } catch (e) { return true; }
+}
+
 // ---------- ana ekran ----------
 const CUBUK = { write: '#ff9a5c', pick: '#174f93', reveal: '#ffd257', final: '#15396e' };
 function setPh(x) { // her aşamanın kendi denizi var; telefonun üst çubuğu da uyar
@@ -1053,7 +1068,7 @@ async function copy() { try { await navigator.clipboard.writeText(link()); toast
 
 // ---------- tıklamalar ----------
 const ACT = {
-  async host() { if (!takeName()) return; msg('Oda hazırlanıyor'); let c = rid(8, ABC); await hostRoom(c); },
+  async host() { if (!takeName()) return; msg('Oda hazırlanıyor'); if (!(await guncel())) return; let c = rid(8, ABC); await hostRoom(c); },
   join() { if (takeName()) enter(room); },
   joincode() { if (!takeName()) return; const c = cleanCode($('#kod').value); if (c.length !== 8) { msg('Oda kodu 8 harf ve rakamdan oluşur.'); return; } enter(c); },
   async savekey() { const k = tidyKey($('#kur').value); if (k.length !== 16) { msg('Kurucu kodu 16 harf ve rakamdan oluşur.'); return; } LS.set('key', k); pool = null; msg('Kod deneniyor'); if (await loadPool()) { render(); msg('Artık bu cihazdan oda kurabilirsin.'); } },
@@ -1082,7 +1097,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Enter' || state !== '
 let wl = null; async function awake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
 setInterval(hostLoop, 200); setInterval(live, 200);
 setInterval(() => { if (room && me.id && state !== 'home') { LS.set('pid:' + room, JSON.stringify({ id: me.id, t: Date.now() })); if (!['full', 'out'].includes(state)) say(); } }, 3000);
-document.addEventListener('visibilitychange', () => { SES.uyu(document.visibilityState !== 'visible'); if (!room || state === 'home') return; if (document.visibilityState !== 'visible') { if (!isHost) say(); return; } awake(); if (net) net.wake(); hostLoop(); say(1); });
+document.addEventListener('visibilitychange', () => { SES.uyu(document.visibilityState !== 'visible'); if (state === 'home' && document.visibilityState === 'visible') guncel(); if (!room || state === 'home') return; if (document.visibilityState !== 'visible') { if (!isHost) say(); return; } awake(); if (net) net.wake(); hostLoop(); say(1); });
 window.addEventListener('pageshow', e => { if (e.persisted && net) { net.wake(); say(1); } });
 window.addEventListener('pagehide', () => { if (net && !isHost) net.send({ k: 'bye', id: me.id }); });
 window.addEventListener('hashchange', () => { if (hashRoom() !== room) location.reload(); });
@@ -1097,7 +1112,7 @@ const hashRoom = () => { const m = location.hash.match(/oda=([A-Z0-9-]+)/i); con
     if (had && LS.get('key') && (mineTab || Date.now() - t > 5000)) { me.n = me.n || 'Oda sahibi'; const c = room; state = 'joining'; render(); hostRoom(c); return; }
     if (SS.get('pid:' + room) && me.n) { enter(room); return; } // sayfa yenilendi
   }
-  render();
+  render(); if (SS.get('haber')) { SS.set('haber', ''); toast('Oyun güncellendi.'); } guncel();
 })();
 function localStorageKeys() { try { return Object.keys(localStorage); } catch (e) { return []; } }
 
