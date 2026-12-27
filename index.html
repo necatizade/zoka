@@ -279,7 +279,7 @@ dialog::backdrop{background:rgba(6,22,46,.62)}
 <script src="mqtt-5.10.1.min.js"></script>
 <script>
 (function(){"use strict";
-const VER="3",POOLV="47fb8afa";
+const VER="4",POOLV="d005b527";
 /* Oyun kuralları. Yalnızca oda sahibinin tarayıcısında çalışır; ağ ve ekran bilmez. */
 const MAXP = 8, MINOPT = 5, OFFLINE = 12000, GRACE = 350, SURELER = [20, 25, 30], DURT = 3000;
 const CATS = ['Genel Kültür', 'Spor', 'Dil ve Deyimler', 'Bilim ve Doğa', 'Tarih', 'Coğrafya', 'Edebiyat', 'Sinema ve TV', 'Müzik', 'Sanat ve Mitoloji', 'Gündelik Hayat'];
@@ -327,6 +327,10 @@ function isTruth(txt, q) {
   if (main.length >= 4 && (' ' + n + ' ').includes(' ' + main + ' ')) return true;
   return n.length >= 4 && n.length >= main.length * 0.6 && (' ' + main + ' ').includes(' ' + n + ' ');
 }
+function ayni(a, b, q) { // iki oyuncunun yazdığı aynı cevap mı
+  a = norm(a); b = norm(b); if (q.num) { const v = x => toNum(x) ?? x.replace(/ /g, ''); return v(a) === v(b); }
+  return near(a, b) || a.replace(/ /g, '') === b.replace(/ /g, '');
+}
 function clean(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max); }
 // Bütün cevaplar küçük harfle görünür; büyük harf ele vermesin. I harfi Türkçe sözcükte ı, yabancı sözcükte i olur.
 function kucuk(s) {
@@ -335,7 +339,10 @@ function kucuk(s) {
     return yabanci ? w.toLowerCase() : w.toLocaleLowerCase('tr');
   });
 }
-const dress = s => kucuk(clean(s, 30).replace(/[.!…]+$/, '').trim());
+// Cevaplarda şapkalı ve yabancı işaretli harf olmaz (kâğıt -> kağıt, dalí -> dali); klavyede olmayan harf doğruyu ele verir.
+const LIGA = { œ: 'oe', æ: 'ae', ø: 'o', ł: 'l', ß: 'ss', đ: 'd', ð: 'd', þ: 'th' };
+const sade = s => [...String(s).normalize('NFC')].map(c => 'çğıöşüÇĞİÖŞÜ'.includes(c) ? c : LIGA[c] || c.normalize('NFD').replace(/[\u0300-\u036f]/g, '')).join('');
+const dress = s => sade(kucuk(clean(s, 30).replace(/[.!…]+$/, '').trim()));
 
 // ---- rastgelelik ----
 const shuffle = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -422,7 +429,7 @@ function buildOpts(G, q, rnd) {
     const n = norm(t), x = m.find(o => norm(o.t) === n);
     if (x) x.by.push(...e.by); else m.push({ t, by: [], ...e });
   };
-  m.push({ t: kucuk(q.a), by: [], tr: 1 });
+  m.push({ t: sade(kucuk(q.a)), by: [], tr: 1 });
   for (const p of plist(G)) { const f = G.fakes[p.id]; if (f) add(f.t, { by: [p.id] }); }
   for (const f of shuffle(q.f, rnd)) { if (m.length >= MINOPT) break; if (!m.some(o => near(norm(o.t), norm(f)))) m.push({ t: dress(f), by: [], sys: 1 }); }
   return shuffle(m, rnd).map((o, i) => ({ i, ...o }));
@@ -437,7 +444,8 @@ function act(G, pid, m, byId, rnd, now) {
     if (mine) return { k: 'ok', t: mine.t, r: G.round };
     if (m.f) {
       const t = dress(m.f); if (!norm(t)) return { k: 'empty', a: m.a, r: G.round };
-      if (isTruth(t, q)) return { k: 'truth', a: m.a, r: G.round };
+      // Doğru cevap da başkasının yazdığı sahte de aynı uyarıyı alır; hangisi olduğu oyuncuya hiç gitmez
+      if (isTruth(t, q) || Object.keys(G.fakes).some(id => ayni(t, G.fakes[id].t, q))) return { k: 'baska', a: m.a, r: G.round };
       G.fakes[pid] = { t };
       return { k: 'ok', t, r: G.round };
     }
@@ -750,7 +758,7 @@ function home() {
   const inv = room && !isHost, key = LS.get('key');
   setPh('home');
   set('bar', `<span class="bosluk"></span>${sesDug()}`); $('#sure').hidden = true; muzikSec();
-  set('ust', `<h1 class="ad">${LOGO}</h1><p class="giris">${inv ? 'Arkadaşların seni bekliyor. Adını yaz, odaya gir.' : 'Soruya inandırıcı bir sahte cevap yaz, arkadaşların yutsun. Sen doğrusunu bul.'}</p>`);
+  set('ust', `<h1 class="ad">${LOGO}</h1>${inv ? '<p class="giris">Arkadaşların seni bekliyor. Adını yaz, odaya gir.</p>' : ''}`);
   const name = `<label class="alan"><span>Adın</span><input id="ad" maxlength="14" autocomplete="nickname" enterkeyhint="done" value="${esc(me.n)}" placeholder="Masadaki adın"></label>`;
   const codeBox = `<label class="alan"><span>Oda kodu</span><input id="kod" maxlength="9" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="ABCD-2345"></label>`;
   let h = '';
@@ -862,7 +870,7 @@ function private_(r) {
   if (r.g !== my.g || r.r !== my.r) return;
   if (r.k === 'durt') { poked(r); return; }
   if (r.k === 'ok') { if (!my.sent) SES.cal('at'); my.own = r.t; my.sent = 1; my.f = r.t; }
-  else if (r.k === 'truth' || r.k === 'empty') { if (r.a !== my.a || !my.f) return; SES.cal('olmaz'); my.last = my.f; my.f = ''; my.err = r.k === 'truth' ? 'Bu gerçek cevap. Bir sahte uydur, doğruyu birazdan seçersin.' : 'Harf ya da rakam yaz.'; }
+  else if (r.k === 'baska' || r.k === 'empty') { if (r.a !== my.a || !my.f) return; SES.cal('olmaz'); my.last = my.f; my.f = ''; my.err = r.k === 'baska' ? 'Başka bir cevap yaz' : 'Harf ya da rakam yaz.'; }
   else if (r.k === 'own') { my.no = [...(my.no || []), r.i]; if (my.c === r.i) my.c = null; toast('Bu senin sahten, başka birini seç.'); }
   saveMy(); render();
 }
