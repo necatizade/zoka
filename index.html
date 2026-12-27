@@ -279,9 +279,9 @@ dialog::backdrop{background:rgba(6,22,46,.62)}
 <script src="mqtt-5.10.1.min.js"></script>
 <script>
 (function(){"use strict";
-const VER="4",POOLV="d005b527";
+const VER="5",POOLV="d005b527";
 /* Oyun kuralları. Yalnızca oda sahibinin tarayıcısında çalışır; ağ ve ekran bilmez. */
-const MAXP = 8, MINOPT = 5, OFFLINE = 12000, GRACE = 350, SURELER = [20, 25, 30], DURT = 3000;
+const MAXP = 8, MINOPT = 5, SAHTESIZ = 4, OFFLINE = 12000, GRACE = 350, SURELER = [20, 25, 30], DURT = 3000;
 const CATS = ['Genel Kültür', 'Spor', 'Dil ve Deyimler', 'Bilim ve Doğa', 'Tarih', 'Coğrafya', 'Edebiyat', 'Sinema ve TV', 'Müzik', 'Sanat ve Mitoloji', 'Gündelik Hayat'];
 
 // ---- metin ----
@@ -423,7 +423,8 @@ function nextRound(G, now) {
 }
 const cur = (G, byId) => byId[G.qs[G.round - 1]];
 
-function buildOpts(G, q, rnd, sahtesiz) {
+// 4 ve daha fazla kişiyle oynanan oyunda oyun hiç sahte eklemez. Oyundaki herkes sayılır; ekranı kapanan ya da bağlantısı kopan oyuncu sayıyı düşürmez.
+function buildOpts(G, q, rnd) {
   const m = []; // {t, by, sys, tr}
   const add = (t, e) => {
     const n = norm(t), x = m.find(o => norm(o.t) === n);
@@ -431,7 +432,7 @@ function buildOpts(G, q, rnd, sahtesiz) {
   };
   m.push({ t: sade(kucuk(q.a)), by: [], tr: 1 });
   for (const p of plist(G)) { const f = G.fakes[p.id]; if (f) add(f.t, { by: [p.id] }); }
-  if (!sahtesiz) for (const f of shuffle(q.f, rnd)) { if (m.length >= MINOPT) break; if (!m.some(o => near(norm(o.t), norm(f)))) m.push({ t: dress(f), by: [], sys: 1 }); }
+  if (Object.keys(G.players).length < SAHTESIZ) for (const f of shuffle(q.f, rnd)) { if (m.length >= MINOPT) break; if (!m.some(o => near(norm(o.t), norm(f)))) m.push({ t: dress(f), by: [], sys: 1 }); }
   return shuffle(m, rnd).map((o, i) => ({ i, ...o }));
 }
 const pickSec = n => n <= 5 ? 20 : n === 6 ? 23 : n === 7 ? 26 : 30;
@@ -486,10 +487,9 @@ function score(G, now) {
 }
 function advance(G, byId, rnd, now) {
   if (G.phase === 'write') {
-    // 4 ve daha fazla kişi oynarken kimse yazmadıysa oyun sahte eklemez; seçilecek şık kalmadığı için doğrudan doğru cevap gösterilir
-    const bos = online(G, now).length >= 4 && !plist(G).some(p => G.fakes[p.id]);
-    G.opts = buildOpts(G, cur(G, byId), rnd, bos);
-    if (bos) { score(G, now); toReveal(G, now); } else setPhase(G, 'pick', pickSec(G.opts.length), now);
+    G.opts = buildOpts(G, cur(G, byId), rnd);
+    // Yalnız doğru cevap kaldıysa (kimse yazmadı) seçilecek bir şey yok, doğrudan gösterilir
+    if (G.opts.length < 2) { score(G, now); toReveal(G, now); } else setPhase(G, 'pick', pickSec(G.opts.length), now);
   } else if (G.phase === 'pick') {
     score(G, now); toReveal(G, now);
   } else if (G.phase === 'reveal') nextRound(G, now);
@@ -931,7 +931,7 @@ function render() {
   if (state === 'home') return home();
   setPh(S && state === 'in' ? S.ph : 'bekle');
   if (state !== 'in' || !S) {
-    const T = { joining: ['Odaya bağlanılıyor', 'Oda sahibi çevrimiçiyse birkaç saniye sürer.'], full: ['Oda dolu', 'Bu odada zaten 8 kişi var.'], out: ['Odadan çıkarıldın', 'Oda sahibi seni oyundan çıkardı.'], old: ['Sayfayı yenile', 'Oda sahibi oyunun başka bir sürümünü açmış. Sayfayı yenileyince eşitlenir.'] }[state];
+    const T = { joining: ['Odaya bağlanılıyor', 'Oda sahibi çevrimiçiyse birkaç saniye sürer.'], full: ['Oda dolu', 'Bu odada zaten 8 kişi var.'], out: ['Odadan çıkarıldın', 'Oda sahibi seni oyundan çıkardı.'], old: ['Sayfayı yenile', 'Oda sahibi oyunun başka bir sürümünü açmış. Sayfayı yenileyince eşitlenir. Düzelmezse oda sahibi de yenilesin.'] }[state];
     $('#sure').hidden = true; muzikSec(); set('bar', `<span class="bosluk"></span>${sesDug()}`); set('ust', `<h1 class="ad kucuk">${LOGO}</h1><h2>${T[0]}</h2><p class="giris">${T[1]}</p>`); set('a1', `<div class="form kart"><p class="ince">Oda kodu ${esc(fmt(room || ''))}</p>${state === 'old' ? '<button class="ana" data-act="reload">Yenile</button>' : ''}<button class="yan" data-act="quit">Ana ekrana dön</button></div>`); set('a2', ''); set('a3', ''); live(); return;
   }
   const play = !['lobby', 'final'].includes(S.ph);
