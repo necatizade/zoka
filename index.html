@@ -423,7 +423,7 @@ function nextRound(G, now) {
 }
 const cur = (G, byId) => byId[G.qs[G.round - 1]];
 
-function buildOpts(G, q, rnd) {
+function buildOpts(G, q, rnd, sahtesiz) {
   const m = []; // {t, by, sys, tr}
   const add = (t, e) => {
     const n = norm(t), x = m.find(o => norm(o.t) === n);
@@ -431,7 +431,7 @@ function buildOpts(G, q, rnd) {
   };
   m.push({ t: sade(kucuk(q.a)), by: [], tr: 1 });
   for (const p of plist(G)) { const f = G.fakes[p.id]; if (f) add(f.t, { by: [p.id] }); }
-  for (const f of shuffle(q.f, rnd)) { if (m.length >= MINOPT) break; if (!m.some(o => near(norm(o.t), norm(f)))) m.push({ t: dress(f), by: [], sys: 1 }); }
+  if (!sahtesiz) for (const f of shuffle(q.f, rnd)) { if (m.length >= MINOPT) break; if (!m.some(o => near(norm(o.t), norm(f)))) m.push({ t: dress(f), by: [], sys: 1 }); }
   return shuffle(m, rnd).map((o, i) => ({ i, ...o }));
 }
 const pickSec = n => n <= 5 ? 20 : n === 6 ? 23 : n === 7 ? 26 : 30;
@@ -486,7 +486,10 @@ function score(G, now) {
 }
 function advance(G, byId, rnd, now) {
   if (G.phase === 'write') {
-    G.opts = buildOpts(G, cur(G, byId), rnd); setPhase(G, 'pick', pickSec(G.opts.length), now);
+    // 4 ve daha fazla kişi oynarken kimse yazmadıysa oyun sahte eklemez; seçilecek şık kalmadığı için doğrudan doğru cevap gösterilir
+    const bos = online(G, now).length >= 4 && !plist(G).some(p => G.fakes[p.id]);
+    G.opts = buildOpts(G, cur(G, byId), rnd, bos);
+    if (bos) { score(G, now); toReveal(G, now); } else setPhase(G, 'pick', pickSec(G.opts.length), now);
   } else if (G.phase === 'pick') {
     score(G, now); toReveal(G, now);
   } else if (G.phase === 'reveal') nextRound(G, now);
@@ -983,7 +986,7 @@ const yuz = id => ava({ c: P(id).c });
 const names = ids => esc(list(ids.map(i => P(i).n)));
 const verdict = () => {
   const t = S.o.find(o => o.tr), c = S.o.find(o => o.i === my.c), av = S.o.find(o => o.by.includes(me.id)), kurban = av ? av.pk.filter(i => i !== me.id) : [];
-  const ben = my.c === t.i ? 'Zokayı yutmadın, bildin.' : !c ? 'Bu tur seçim yapmadın.' : c.sy ? 'Oyunun zokasını yuttun.' : `Zokayı yuttun. Yazan: ${names(c.by)}.`;
+  const ben = S.o.length === 1 ? 'Bu tur kimse cevap yazmadı.' : my.c === t.i ? 'Zokayı yutmadın, bildin.' : !c ? 'Bu tur seçim yapmadın.' : c.sy ? 'Oyunun zokasını yuttun.' : `Zokayı yuttun. Yazan: ${names(c.by)}.`;
   return `<div class="dogru"><span>Doğru cevap</span><b>${esc(t.t)}</b></div><p class="hukum">${ben}</p>${kurban.length ? `<p class="hukum av-var">Senin zokanı ${names(kurban)} yuttu.</p>` : ''}`;
 };
 const kartlar = () => S.o.filter(o => !o.tr && o.pk.length).sort((a, b) => !!a.sy - !!b.sy || b.pk.length - a.pk.length);
@@ -993,7 +996,7 @@ function reveal() {
   const t = S.o.find(o => o.tr), fk = S.o.filter(o => !o.tr), f = kartlar(), idle = fk.filter(o => !o.pk.length && o.by.length), sys = fk.filter(o => o.sy && !o.pk.length);
   const row = (o, n) => `<li class="zoka" style="--k:${RENK[o.i % 9]};--g:${(GEC + n * ARA).toFixed(2)}s"><div class="yem"><b>${esc(o.t)}</b>${o.sy ? '' : `<span class="kazan">+${o.pk.length * 2}</span>`}</div><div class="olay"><div class="yapan">${o.sy ? `<div class="kim1"><span class="av oyun">${KANCA}</span><b>Oyun</b></div>` : o.by.map(i => `<div class="kim1">${yuz(i)}<b>${ad(i)}</b></div>`).join('')}<small>yazdı</small></div><svg class="misina" viewBox="0 0 60 30" aria-hidden="true"><path d="M2 12q14-12 27 0t27 0"/><path d="M56 12v7a5.500 5.500 0 0 1-11 0v-3"/></svg><div class="kurban"><div>${o.pk.map(i => `<div class="kim1 yedi">${yuz(i)}${TAKILI}<b>${ad(i)}</b></div>`).join('')}</div><small>yuttu</small></div></div>${o.bs ? '<p class="hepsi">Herkesi kandırdı, +2 puan</p>' : ''}</li>`;
   const st = [...S.ps].sort((a, b) => b.s - a.s || a.n.localeCompare(b.n, 'tr'));
-  set('a1', `<div class="bilen"><span>${t.pk.length ? 'Doğruyu bulan' : 'Doğruyu kimse bulamadı'}</span>${t.pk.map(i => `<div class="kim1">${yuz(i)}<b>${ad(i)}</b></div>`).join('')}</div><ul class="zokalar">${f.map(row).join('')}</ul>${idle.length || sys.length ? `<div class="kart tutmayan"><h3>Kimsenin yutmadıkları</h3><ul>${idle.map(o => `<li><span>${esc(o.t)}</span><div>${o.by.map(i => `${yuz(i)}<b>${ad(i)}</b>`).join('')}</div></li>`).join('')}${sys.map(o => `<li><span>${esc(o.t)}</span><div><b>Oyun</b></div></li>`).join('')}</ul></div>` : ''}${table(st, 1)}`);
+  set('a1', `<div class="bilen"><span>${t.pk.length ? 'Doğruyu bulan' : S.o.length === 1 ? 'Bu tur puan yok' : 'Doğruyu kimse bulamadı'}</span>${t.pk.map(i => `<div class="kim1">${yuz(i)}<b>${ad(i)}</b></div>`).join('')}</div><ul class="zokalar">${f.map(row).join('')}</ul>${idle.length || sys.length ? `<div class="kart tutmayan"><h3>Kimsenin yutmadıkları</h3><ul>${idle.map(o => `<li><span>${esc(o.t)}</span><div>${o.by.map(i => `${yuz(i)}<b>${ad(i)}</b>`).join('')}</div></li>`).join('')}${sys.map(o => `<li><span>${esc(o.t)}</span><div><b>Oyun</b></div></li>`).join('')}</ul></div>` : ''}${table(st, 1)}`);
   const y = my.y || (S.dn || []).includes(me.id), on = S.ps.filter(p => p.on), k = on.filter(p => (S.dn || []).includes(p.id)).length;
   set('a2', ''); set('a3', `<button class="ana" data-act="ready" ${y ? 'disabled' : ''}>${y ? `${k}/${on.length} kişi hazır` : S.r === S.n ? 'Sonucu gör' : 'Sonraki soru'}</button>`);
 }
